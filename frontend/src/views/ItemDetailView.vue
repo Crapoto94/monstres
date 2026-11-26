@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/auth'
 import { formatRelativeTime } from '@/utils/time'
 import { linkify } from '@/utils/linkify'
 import { resizeImageFile } from '@/utils/image'
+import { versionedAssetUrl } from '@/utils/asset'
 import { useSeo } from '@/composables/useSeo'
 
 const route = useRoute()
@@ -170,7 +171,7 @@ const listingPhotos = computed(() => {
 
 /** oops.png à la place de la vraie photo une fois le Monstre archivé (voir `isArchived`). */
 function photoSrc(photo: { path: string }): string {
-  return isArchived.value ? '/oops.png' : photo.path
+  return isArchived.value ? versionedAssetUrl('/oops.png') : photo.path
 }
 
 const collectionPhotos = computed(() => {

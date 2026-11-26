@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '1.0.39',
+    date: '26 novembre 2026',
+    changes: [
+      "Correctif : images cassées en prod (logo, illustration d'accueil, favori). Un cache du reverse-proxy servait une erreur 502 figée pour ces fichiers ; leurs URL sont désormais versionnées à chaque déploiement pour forcer un rechargement depuis l'origine.",
+    ],
+  },
+  {
     version: '1.0.38',
     date: '1 septembre 2026',
     changes: [

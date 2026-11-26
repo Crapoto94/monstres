@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import logo from '@/assets/logo-transparent.png'
+import { versionedAssetUrl } from '@/utils/asset'
 
 const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1'
 
@@ -42,7 +43,7 @@ const oauthError = typeof route.query.error === 'string' ? OAUTH_ERROR_MESSAGES[
   <section class="flex-1 p-4">
     <div class="mx-auto max-w-sm">
       <div class="flex justify-center py-4">
-        <img :src="logo" alt="Les Monstres" class="h-20 rounded-lg bg-white p-2 shadow-sm" />
+        <img :src="versionedAssetUrl(logo)" alt="Les Monstres" class="h-20 rounded-lg bg-white p-2 shadow-sm" />
       </div>
 
       <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">

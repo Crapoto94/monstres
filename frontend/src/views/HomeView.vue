@@ -6,6 +6,7 @@ import { fetchPublicSettings } from '@/services/settings'
 import { formatRelativeTime } from '@/utils/time'
 import { useAuthStore } from '@/stores/auth'
 import logo from '@/assets/logo-transparent.png'
+import { versionedAssetUrl } from '@/utils/asset'
 import WhatsNewModal from '@/components/WhatsNewModal.vue'
 import { useSeo } from '@/composables/useSeo'
 
@@ -119,7 +120,7 @@ function coverPhoto(item: Item) {
     <!-- Header sticky : logo + profil/connexion -->
     <div class="sticky top-0 z-10 flex items-center justify-between bg-white/90 px-4 py-2 backdrop-blur-md dark:bg-gray-900/90">
       <RouterLink to="/" class="flex items-center">
-        <img :src="logo" alt="Les Monstres" class="w-40" />
+        <img :src="versionedAssetUrl(logo)" alt="Les Monstres" class="w-40" />
       </RouterLink>
       <RouterLink
         v-if="auth.isAuthenticated && auth.user"
@@ -241,7 +242,7 @@ function coverPhoto(item: Item) {
       -->
       <div v-else-if="items.length === 0" class="relative mt-4 overflow-hidden rounded-2xl">
         <img
-          src="/vide.png"
+          :src="versionedAssetUrl('/vide.png')"
           alt="Pas de monstre dans les environs pour le moment. Notre radar est clair, reviens plus tard."
           class="block w-full"
         />

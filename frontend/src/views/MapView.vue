@@ -7,6 +7,7 @@ import 'leaflet.markercluster'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import monsterMarker from '@/assets/monster-marker.png'
+import { versionedAssetUrl } from '@/utils/asset'
 import { fetchItems, fetchArchivedItems, type Item } from '@/services/items'
 import { createSubscription, fetchSubscriptions, type Subscription } from '@/services/subscriptions'
 import { useAuthStore } from '@/stores/auth'
@@ -44,7 +45,7 @@ function monsterIcon(archived: boolean): L.DivIcon {
     : 'drop-shadow(0 1px 3px rgba(0,0,0,.45))'
   return L.divIcon({
     className: '',
-    html: `<img src="${monsterMarker}" style="width:${size}px;height:${size}px;display:block;filter:${filter};" alt="" />`,
+    html: `<img src="${versionedAssetUrl(monsterMarker)}" style="width:${size}px;height:${size}px;display:block;filter:${filter};" alt="" />`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
     popupAnchor: [0, -size / 2],

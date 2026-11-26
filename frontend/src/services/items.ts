@@ -1,4 +1,5 @@
 import { api, type ApiSuccess } from './api'
+import { versionedAssetUrl } from '@/utils/asset'
 
 export interface ItemPhoto {
   id: string
@@ -86,7 +87,7 @@ export async function createItem(payload: CreateItemPayload) {
  * oops.png à la place, partout où la photo du Monstre apparaît.
  */
 export function coverPhotoUrl(item: Pick<Item, 'status' | 'photos'>): string | null {
-  if (item.status === 'ARCHIVED') return '/oops.png'
+  if (item.status === 'ARCHIVED') return versionedAssetUrl('/oops.png')
   return item.photos[0]?.thumbnailPath ?? item.photos[0]?.path ?? null
 }
 

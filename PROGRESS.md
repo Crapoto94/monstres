@@ -7,7 +7,7 @@
 > Référence fonctionnelle complète : [`LES_MONSTRES_cahier_des_charges.md`](./LES_MONSTRES_cahier_des_charges.md)
 > Règles non négociables : [`CLAUDE.md`](./CLAUDE.md)
 
-Dernière mise à jour : **2026-08-04** (v1.0.32 — alerte SMS admin à chaque nouvel inscrit)
+Dernière mise à jour : **2026-11-26** (v1.0.39 — contournement du cache 502 qui masquait des images en prod)
 
 ### Récap v1.0.31 → v1.0.32 (2026-08-04)
 - **v1.0.32** : `AuthService.notifyAdminOfNewUser()` (`backend/src/auth/auth.service.ts`) envoie désormais aussi un SMS à l'admin à chaque nouvelle inscription, en plus de l'email existant — deux nouveaux `settings` : `new_user_admin_sms_notification_enabled` (BOOLEAN, activé par défaut, toggle dans Admin > Paramètres > 🔔 Notifications) et `admin_notification_phone` (STRING, défaut `+33650175343`, éditable). N'empêche jamais l'inscription en cas d'échec (même filet que l'email). Seedés dans `backend/scripts/seed.js` (idempotent, comme les autres réglages) — `sms_api_url`/`sms_api_key`/`sms_prefix` de la v1.0.31 y ont aussi été ajoutés au passage (oubliés lors de cette session-là). Vérifié en local : inscription déclenche bien la tentative SMS (loggée en `SKIPPED` sans `sms_api_key` configurée, comme attendu) sans bloquer la création du compte. Compte de test supprimé après vérification.
@@ -3998,3 +3998,45 @@ laisser du code mort en attente d'une validation qui n'arrivera pas.
 Testé : `tsc`/`nest build` (backend) et `vue-tsc`/`vite build` (frontend)
 sans erreur. Vérifié en navigateur local : `/connexion` et `/inscription`
 n'affichent plus que "Continuer avec Google" après "ou".
+
+## Images cassées en prod : cache 502 du reverse-proxy (v1.0.39)
+
+**Symptôme** (signalé par l'utilisateur) : en prod (`https://monstres.app`), le
+logo, l'illustration d'accueil (`vide.png`) et le favicon ne s'affichaient plus
+(icône image cassée), alors que le reste de l'appli fonctionnait.
+
+**Diagnostic** : les fichiers existent bien à l'origine. Chaque URL cassée
+répond **200 avec une query string** mais **502 sans** : `/vide.png` → 502,
+`/vide.png?x=1` → 200 (699 985 octets, taille locale identique) ; idem
+`/favicon.png`, `/favicon.ico`, `/sw.js` et
+`/assets/logo-transparent-C8UiaQvf.png`. En revanche `/oops.png`,
+`/pwa-192.png`, `/media/*` → 200. Le proxy HTTPS externe (`Server: openresty`,
+`X-Served-By: monstres.app`, hors dépôt — voir README) a donc **mis en cache
+des réponses 502** pour ces URI exactes (probablement demandées pendant le
+redémarrage des conteneurs lors d'un déploiement) et les ressert telles
+quelles. La query string faisant partie de la clé de cache, `?x=1` retombe
+sur l'origine.
+
+**Correctif (côté appli, sans accès au proxy)** : nouveau
+`frontend/src/utils/asset.ts` → `versionedAssetUrl(path)` ajoute
+`?v=__APP_VERSION__`. Appliqué au logo (HomeView/LoginView/RegisterView), à
+`vide.png` (HomeView), à `oops.png` (items.ts + ItemDetailView) et au marqueur
+de carte (`monster-marker.png`, MapView). Pour le favicon/apple-touch-icon,
+`index.html` utilise `?v=__APP_VERSION__` et un petit plugin
+`transformIndexHtml` dans `vite.config.ts` remplace le jeton au build. À
+chaque déploiement (version bumpée), les URL changent → nouvelle clé de cache
+→ l'origine est réinterrogée et l'image réapparaît, sans purge manuelle.
+
+**Point clé** : le hash des assets importés (`logo-transparent-C8UiaQvf.png`)
+ne change **pas** si le fichier n'a pas changé — un simple rebuild ne suffit
+donc pas à contourner un 502 mis en cache sur cette URL ; d'où le `?v=`
+explicite même sur les assets hashés.
+
+**Reste à faire (infra, accès proxy requis)** : configurer le reverse-proxy
+externe pour ne pas mettre en cache les 5xx (`proxy_cache_valid` limité à
+200/301/302, pas `any`) et ne pas cacher `/sw.js` — le service worker est
+actuellement servi en 502 depuis le cache, ce qui empêche sa mise à jour (les
+images, elles, sont réglées par le versioning ci-dessus). Non testé en prod
+(pas d'accès au proxy) ; vérifié au build : `dist/index.html` contient
+`?v=1.0.39`, le chunk utilitaire produit `v=1.0.39`, aucune occurrence de
+`__APP_VERSION__` restante.

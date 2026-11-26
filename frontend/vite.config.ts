@@ -13,6 +13,16 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(version),
   },
   plugins: [
+    {
+      // Remplace `__APP_VERSION__` dans index.html (le `define` Vite ci-dessus
+      // ne s'applique qu'au JS). Sert au cache-busting de favicon.png /
+      // apple-touch-icon.png : une URL versionnée contourne une éventuelle
+      // réponse 502 figée dans le cache d'un reverse-proxy amont.
+      name: 'html-app-version',
+      transformIndexHtml(html) {
+        return html.replace(/__APP_VERSION__/g, version)
+      },
+    },
     vue(),
     tailwindcss(),
     VitePWA({
